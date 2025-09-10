@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #111827; /* Dark background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #E5E7EB; /* Light gray text */
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: #1F2937; /* Slightly lighter dark background */
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+            border: 2px solid #374151;
+            transition: transform 0.3s ease-in-out;
+            max-width: 400px;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #6EE7B7; /* Green for title */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 0.5rem;
+            margin: 1.5rem auto;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: #4B5563; /* Medium gray */
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: #374151; /* Dark gray */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 0.75rem;
+            transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
+        }
+
+        .cell:hover {
+            background: #4B5563;
+            transform: scale(1.05);
+        }
+
+        .cell.x-player {
+            color: #F87171; /* Red for X */
+        }
+
+        .cell.o-player {
+            color: #60A5FA; /* Blue for O */
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .button {
+            background: #6EE7B7; /* Green button */
+            color: #1F2937;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .button:hover {
+            background: #34D399; /* Darker green on hover */
+            transform: scale(1.05);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #1F2937;
+            color: #E5E7EB;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            animation: zoomIn 0.3s ease-in-out;
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal-message {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #FCD34D;
+        }
+
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen">
+    <div class="container rounded-3xl shadow-2xl p-8 bg-gray-800">
+        <h1 class="text-emerald-300">Tic-Tac-Toe</h1>
+        <div class="score-board">
+            <span id="player-score" class="text-red-400">You (X): 0</span>
+            <span id="opponent-score" class="text-blue-400">Robot (O): 0</span>
+        </div>
+        <div id="board" class="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        <div class="control-panel">
+            <div class="button-group">
+                <button id="mode-robot" class="button">VS Robot</button>
+                <button id="mode-human" class="button">2-Player</button>
+            </div>
+            <button id="restart-button" class="button">Restart Game</button>
+        </div>
+    </div>
+    
+    <div id="message-modal" class="modal">
+        <div class="modal-content">
+            <p id="modal-message" class="modal-message"></p>
+            <button id="close-modal-btn" class="button">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global variables provided by the Canvas environment
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Initial state variables
+    const cells = document.querySelectorAll('.cell');
+    const boardEl = document.getElementById('board');
+    const restartButton = document.getElementById('restart-button');
+    const modeRobotButton = document.getElementById('mode-robot');
+    const modeHumanButton = document.getElementById('mode-human');
+    const modal = document.getElementById('message-modal');
+    const modalMessage = document.getElementById('modal-message');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const playerScoreEl = document.getElementById('player-score');
+    const opponentScoreEl = document.getElementById('opponent-score');
+    
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let gameMode = 'human-robot'; // Initial mode
+    let userId = null;
+    let dbRef = null;
+    let scores = { x: 0, o: 0 };
+    let humanTurn = true; // For two-player mode
+
+    // Winning conditions
+    const winningConditions = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+    ];
+    
+    // Function to handle showing a custom message modal
+    const showMessage = (message) => {
+        modalMessage.textContent = message;
+        modal.style.display = 'flex';
+        modal.classList.add('fade-in');
+    };
+    
+    // Function to handle a cell click
+    const handleCellClick = (e) => {
+        const clickedCell = e.target;
+        const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+        if (board[clickedCellIndex] !== '' || !gameActive || (gameMode === 'human-robot' && currentPlayer === 'O')) {
+            return;
+        }
+
+        handleMove(clickedCell, clickedCellIndex, currentPlayer);
+        handleResultValidation();
+        
+        if (gameMode === 'human-human' && gameActive) {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        }
+    };
+
+    const handleMove = (cell, index, player) => {
+        board[index] = player;
+        cell.textContent = player;
+        cell.classList.add(player === 'X' ? 'x-player' : 'o-player');
+        cell.classList.add('fade-in');
+    };
+
+    const handleResultValidation = () => {
+        let roundWon = false;
+        for (let i = 0; i < winningConditions.length; i++) {
+            const winCondition = winningConditions[i];
+            const a = board[winCondition[0]];
+            const b = board[winCondition[1]];
+            const c = board[winCondition[2]];
+
+            if (a === '' || b === '' || c === '') {
+                continue;
+            }
+            if (a === b && b === c) {
+                roundWon = true;
+                break;
+            }
+        }
+
+        if (roundWon) {
+            gameActive = false;
+            const winner = currentPlayer;
+            updateScores(winner);
+            showMessage(`${winner} has won!`);
+            return;
+        }
+
+        const roundDraw = !board.includes('');
+        if (roundDraw) {
+            gameActive = false;
+            showMessage(`Game ended in a draw!`);
+            return;
+        }
+        
+        if (gameMode === 'human-robot') {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            if (currentPlayer === 'O' && gameActive) {
+                setTimeout(robotMove, 500); // Delay robot's move
+            }
+        }
+    };
+
+    const robotMove = () => {
+        const emptyCells = board.map((cell, index) => cell === '' ? index : null).filter(val => val !== null);
+        const bestMove = findBestMove(emptyCells);
+        
+        if (bestMove !== -1) {
+            const robotCell = document.querySelector(`[data-index="${bestMove}"]`);
+            handleMove(robotCell, bestMove, currentPlayer);
+            handleResultValidation();
+        }
+    };
+    
+    const findBestMove = (emptyCells) => {
+        // 1. Check for a winning move for the robot
+        for (let i = 0; i < emptyCells.length; i++) {
+            const move = emptyCells[i];
+            board[move] = 'O';
+            if (checkWin('O')) {
+                board[move] = ''; // Reset the board
+                return move;
+            }
+            board[move] = ''; // Reset the board
+        }
+
+        // 2. Block the human player's winning move
+        for (let i = 0; i < emptyCells.length; i++) {
+            const move = emptyCells[i];
+            board[move] = 'X';
+            if (checkWin('X')) {
+                board[move] = ''; // Reset the board
+                return move;
+            }
+            board[move] = ''; // Reset the board
+        }
+        
+        // 3. Take the center if available
+        if (board[4] === '') {
+            return 4;
+        }
+        
+        // 4. Take a corner if available
+        const corners = [0, 2, 6, 8].filter(index => board[index] === '');
+        if (corners.length > 0) {
+            return corners[Math.floor(Math.random() * corners.length)];
+        }
+
+        // 5. Take any remaining side
+        const sides = [1, 3, 5, 7].filter(index => board[index] === '');
+        if (sides.length > 0) {
+            return sides[Math.floor(Math.random() * sides.length)];
+        }
+
+        return -1;
+    };
+
+    const checkWin = (player) => {
+        for (let i = 0; i < winningConditions.length; i++) {
+            const winCondition = winningConditions[i];
+            const a = board[winCondition[0]];
+            const b = board[winCondition[1]];
+            const c = board[winCondition[2]];
+            if (a === player && b === player && c === player) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    // Update the scores and save to Firestore
+    const updateScores = (winner) => {
+        if (winner === 'X') {
+            scores.x++;
+        } else if (winner === 'O') {
+            scores.o++;
+        }
+        saveScoresToFirestore();
+        renderScores();
+    };
+
+    const renderScores = () => {
+        if (gameMode === 'human-robot') {
+            playerScoreEl.textContent = `You (X): ${scores.x}`;
+            opponentScoreEl.textContent = `Robot (O): ${scores.o}`;
+        } else {
+            playerScoreEl.textContent = `Player 1 (X): ${scores.x}`;
+            opponentScoreEl.textContent = `Player 2 (O): ${scores.o}`;
+        }
+    };
+
+    const saveScoresToFirestore = async () => {
+        if (dbRef) {
+            try {
+                await setDoc(dbRef, scores, { merge: true });
+            } catch (error) {
+                console.error("Error writing document: ", error);
+            }
+        }
+    };
+    
+    // Function to restart the game without resetting scores
+    const restartGame = () => {
+        board = ['', '', '', '', '', '', '', '', ''];
+        currentPlayer = 'X';
+        gameActive = true;
+        cells.forEach(cell => {
+            cell.textContent = '';
+            cell.classList.remove('x-player', 'o-player', 'fade-in');
+        });
+        
+        // If playing against the robot, start with human's turn
+        if (gameMode === 'human-robot') {
+            currentPlayer = 'X';
+        } else {
+            // In 2-player mode, alternate who starts
+            currentPlayer = 'X';
+        }
+    };
+
+    // Event listeners
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    restartButton.addEventListener('click', restartGame);
+
+    closeModalBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        restartGame();
+    });
+
+    modeRobotButton.addEventListener('click', () => {
+        gameMode = 'human-robot';
+        restartGame();
+        playerScoreEl.textContent = 'You (X): 0';
+        opponentScoreEl.textContent = 'Robot (O): 0';
+        scores = { x: 0, o: 0 };
+    });
+
+    modeHumanButton.addEventListener('click', () => {
+        gameMode = 'human-human';
+        restartGame();
+        playerScoreEl.textContent = 'Player 1 (X): 0';
+        opponentScoreEl.textContent = 'Player 2 (O): 0';
+        scores = { x: 0, o: 0 };
+    });
+    
+    // Firebase Authentication and Data Loading
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            userId = user.uid;
+        } else {
+            await signInAnonymously(auth);
+            userId = auth.currentUser.uid;
+        }
+        
+        // Set up Firestore reference and listener
+        const scoresPath = `/artifacts/${appId}/users/${userId}/scores/tictactoe`;
+        dbRef = doc(db, scoresPath);
+        
+        onSnapshot(dbRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                scores.x = data.x || 0;
+                scores.o = data.o || 0;
+            }
+            renderScores();
+        });
+    });
+
+    </script>
+</body>
+</html>
